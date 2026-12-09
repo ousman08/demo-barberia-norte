@@ -187,6 +187,11 @@
       .summary dt{color:#b7ab97;font-weight:600}
       .summary dd{margin:0;font-weight:800;text-align:right}
       .summary .btn{width:100%}
+      .remind{border-top:1px solid #3a332a;padding-top:.8rem;display:grid;gap:.55rem}
+      .remind p{margin:0;font-size:.88rem;color:#cfc5b2;line-height:1.45}
+      .remind p strong{color:#f7f2e9}
+      .btn-remind{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:1.5px solid #e9c883;background:transparent;color:#e9c883;border-radius:999px;padding:.6rem 1rem;font:inherit;font-weight:800;font-size:.9rem;text-decoration:none;text-align:center}
+      .btn-remind:hover{background:#e9c883;color:#171310}
 
       /* About */
       .about-grid{display:grid;gap:1.8rem;align-items:center}
@@ -433,6 +438,10 @@
                   <div class="row"><dt>Precio</dt><dd id="sumPrice">—</dd></div>
                 </dl>
                 <a class="btn btn-wa" id="bookBtn" href="https://wa.me/34600123456" target="_blank" rel="noopener">Confirmar por WhatsApp</a>
+                <div class="remind">
+                  <p><strong>¿Que te recordemos la cita?</strong><br>Te escribimos por WhatsApp el día antes, para que no se te pase.</p>
+                  <a class="btn-remind" id="remindBtn" href="https://wa.me/34600123456?text=Hola%2C%20quiero%20que%20me%20record%C3%A9is%20mi%20cita%20por%20WhatsApp" target="_blank" rel="noopener">Recordármelo por WhatsApp</a>
+                </div>
               </div>
             </div>
           </div>
@@ -685,6 +694,9 @@
           var msg = "Hola, quiero reservar: " + state.service.name + " (" + state.service.price + " €) el " +
             state.day.label + " a las " + state.time + ". ¿Está libre?";
           document.getElementById("bookBtn").href = "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(msg);
+          var remindMsg = "Hola, quiero que me recordéis mi cita por WhatsApp: " + state.service.name + " (" + state.service.price + " €) el " +
+            state.day.label + " a las " + state.time + ".";
+          document.getElementById("remindBtn").href = "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(remindMsg);
         }
         render();
 
@@ -741,6 +753,7 @@
           { keys: ["horario", "hora", "abierto", "abre", "cierra", "cerrado", "domingo"], text: "Horario: lunes a viernes 9:30 – 14:00 y 16:30 – 20:00, sábado 9:30 – 14:00, domingo cerrado." },
           { keys: ["precio", "precios", "cuesta", "vale", "corte", "barba", "afeitado", "infantil", "degradado", "fade"], text: "Precios: " + PRICES },
           { keys: ["reserv", "cita", "pedir", "hueco", "disponible"], text: "Para reservar elige servicio, día y hora en «Reserva en 3 toques» y se abre WhatsApp con el mensaje ya escrito. También puedes escribirnos directamente por WhatsApp." },
+          { keys: ["record", "aviso", "recuerda", "recuerd"], text: "Claro: en «Reserva en 3 toques», bajo el botón de confirmar, tienes «Recordármelo por WhatsApp». Te escribimos el día antes con tu servicio, día y hora." },
           { keys: ["pago", "pagar", "tarjeta", "bizum", "efectivo"], text: "Puedes pagar con tarjeta, Bizum o efectivo, lo que te venga mejor." },
           { keys: ["donde", "direccion", "calle", "llegar", "ubicacion", "ubicación"], text: "Estamos en Calle Mayor 12, bajo, 28013 Madrid, a 2 minutos de la plaza." },
           { keys: ["telefono", "teléfono", "movil", "móvil", "llamar", "contacto"], text: "Teléfono / WhatsApp: 600 123 456." },
