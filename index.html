@@ -272,6 +272,41 @@
       }
       .float-wa:hover{background:var(--wa-dark)}
       .float-wa svg{flex:none}
+
+      /* Chatbot de preguntas frecuentes (sin backend: solo esta página) */
+      .chat-btn{
+        position:fixed;left:1rem;z-index:50;
+        bottom:calc(1rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+        display:inline-flex;align-items:center;gap:.5rem;
+        background:var(--dark);color:#f7f2e9;border:1.5px solid #4a4238;
+        font:inherit;font-weight:800;font-size:.92rem;cursor:pointer;
+        padding:.85rem 1.15rem;border-radius:999px;box-shadow:0 10px 28px rgba(0,0,0,.28);min-height:3.25rem;
+      }
+      .chat-btn:hover{background:var(--dark-2)}
+      .chat-panel{
+        position:fixed;left:1rem;z-index:51;
+        bottom:calc(5rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+        width:min(360px,calc(100vw - 2rem));
+        background:var(--paper);color:var(--ink);border:1px solid var(--line);
+        border-radius:18px;box-shadow:0 18px 48px rgba(0,0,0,.32);
+        display:flex;flex-direction:column;overflow:hidden;
+      }
+      .chat-panel[hidden]{display:none}
+      .chat-head{background:var(--dark);color:#f7f2e9;padding:.9rem 1rem}
+      .chat-head strong{display:block;font-family:"Oswald",sans-serif;text-transform:uppercase;letter-spacing:.03em}
+      .chat-head span{font-size:.8rem;color:#cfc5b2}
+      .chat-log{padding:.9rem;display:flex;flex-direction:column;gap:.55rem;overflow-y:auto;max-height:46vh;font-size:.93rem}
+      .chat-msg{max-width:88%;padding:.6rem .8rem;border-radius:14px;line-height:1.45}
+      .chat-msg.bot{background:var(--paper-2);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+      .chat-msg.user{background:var(--brass-soft);color:var(--ink);align-self:flex-end;border-bottom-right-radius:4px}
+      .chat-msg a{color:var(--brass-strong);font-weight:800}
+      .chat-quick{display:flex;flex-wrap:wrap;gap:.4rem;padding:0 .9rem .7rem}
+      .chat-quick button{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:.4rem .8rem;font:inherit;font-size:.84rem;font-weight:700;cursor:pointer;min-height:2.25rem}
+      .chat-quick button:hover{border-color:var(--brass)}
+      .chat-form{display:flex;gap:.5rem;padding:.7rem .9rem;border-top:1px solid var(--line)}
+      .chat-form input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:999px;padding:.6rem .9rem;font:inherit;font-size:.92rem;background:var(--paper);color:var(--ink)}
+      .chat-form button{border:0;border-radius:999px;background:var(--wa);color:#fff;font:inherit;font-weight:800;padding:.6rem 1rem;cursor:pointer}
+      .chat-note{padding:.55rem .9rem;border-top:1px solid var(--line);font-size:.76rem;color:var(--muted)}
       @media(min-width:820px){.float-wa{display:none}}
     </style>
   </head>
@@ -555,6 +590,29 @@
       Reservar
     </a>
 
+    <button type="button" class="chat-btn" id="chatBtn" aria-expanded="false" aria-controls="chatPanel">? Preguntas</button>
+    <section class="chat-panel" id="chatPanel" hidden aria-label="Asistente de preguntas frecuentes">
+      <div class="chat-head">
+        <strong>Asistente · Barbería Norte</strong>
+        <span>Respuestas automáticas con los datos de esta página</span>
+      </div>
+      <div class="chat-log" id="chatLog" role="log" aria-live="polite"></div>
+      <div class="chat-quick" id="chatQuick">
+        <button type="button" data-q="horario">Horario</button>
+        <button type="button" data-q="precios">Precios</button>
+        <button type="button" data-q="reservar">Reservar</button>
+        <button type="button" data-q="pago">Pago</button>
+        <button type="button" data-q="cita">¿Necesito cita?</button>
+      </div>
+      <form class="chat-form" id="chatForm">
+        <label class="sr-only" for="chatInput" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Escribe tu pregunta</label>
+        <input id="chatInput" type="text" placeholder="Escribe tu pregunta…" autocomplete="off" />
+        <button type="submit">Enviar</button>
+      </form>
+      <p class="chat-note">Esto es una demo: el asistente no es una persona. Para reservar, escríbenos por WhatsApp.</p>
+    </section>
+
+
     <script>
       (function () {
         var PHONE = "34600123456";
@@ -669,6 +727,87 @@
         rows.forEach(function (row) {
           var list = (row.getAttribute("data-days") || "").split(",");
           if (list.indexOf(String(now.getDay())) !== -1) row.classList.add("today");
+        });
+      })();
+    </script>
+
+    <script>
+      (function () {
+        /* Chatbot FAQ sin backend: respuestas fijas con los datos de la página. */
+        var PHONE = "34600123456";
+        var WA = "https://wa.me/" + PHONE + "?text=" + encodeURIComponent("Hola, quiero reservar una cita");
+        var PRICES = "Corte clásico 12 € (30 min) · Degradado / Fade 14 € (40 min) · Arreglo de barba 10 € (25 min) · Corte + barba 20 € (60 min) · Afeitado clásico 15 € (35 min) · Corte infantil 9 € (25 min).";
+        var ANSWERS = [
+          { keys: ["horario", "hora", "abierto", "abre", "cierra", "cerrado", "domingo"], text: "Horario: lunes a viernes 9:30 – 14:00 y 16:30 – 20:00, sábado 9:30 – 14:00, domingo cerrado." },
+          { keys: ["precio", "precios", "cuesta", "vale", "corte", "barba", "afeitado", "infantil", "degradado", "fade"], text: "Precios: " + PRICES },
+          { keys: ["reserv", "cita", "pedir", "hueco", "disponible"], text: "Para reservar elige servicio, día y hora en «Reserva en 3 toques» y se abre WhatsApp con el mensaje ya escrito. También puedes escribirnos directamente por WhatsApp." },
+          { keys: ["pago", "pagar", "tarjeta", "bizum", "efectivo"], text: "Puedes pagar con tarjeta, Bizum o efectivo, lo que te venga mejor." },
+          { keys: ["donde", "direccion", "calle", "llegar", "ubicacion", "ubicación"], text: "Estamos en Calle Mayor 12, bajo, 28013 Madrid, a 2 minutos de la plaza." },
+          { keys: ["telefono", "teléfono", "movil", "móvil", "llamar", "contacto"], text: "Teléfono / WhatsApp: 600 123 456." },
+          { keys: ["dur", "tarda", "minuto"], text: "El corte clásico dura unos 30 minutos y el servicio completo de corte + barba, alrededor de una hora. Cada servicio lleva su tiempo en la lista de precios." }
+        ];
+        function norm(s) {
+          return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+        }
+        var panel = document.getElementById("chatPanel");
+        var btn = document.getElementById("chatBtn");
+        var log = document.getElementById("chatLog");
+        var form = document.getElementById("chatForm");
+        var input = document.getElementById("chatInput");
+        var greeted = false;
+        function addMsg(text, who) {
+          var div = document.createElement("div");
+          div.className = "chat-msg " + who;
+          if (who === "bot") {
+            div.innerHTML = "";
+            var span = document.createElement("span");
+            span.textContent = text;
+            div.appendChild(span);
+            if (text.indexOf("WhatsApp") !== -1) {
+              div.appendChild(document.createTextNode(" "));
+              var a = document.createElement("a");
+              a.href = WA; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Abrir WhatsApp";
+              div.appendChild(a);
+            }
+          } else {
+            div.textContent = text;
+          }
+          log.appendChild(div);
+          log.scrollTop = log.scrollHeight;
+        }
+        function answer(q) {
+          var n = norm(q);
+          for (var i = 0; i < ANSWERS.length; i++) {
+            for (var j = 0; j < ANSWERS[i].keys.length; j++) {
+              if (n.indexOf(ANSWERS[i].keys[j]) !== -1) return ANSWERS[i].text;
+            }
+          }
+          return "Puedo ayudarte con el horario, los precios, la reserva, el pago o la dirección. Si es otra cosa, escríbenos por WhatsApp y te contestamos.";
+        }
+        function ask(q) {
+          if (!q) return;
+          addMsg(q, "user");
+          addMsg(answer(q), "bot");
+        }
+        btn.addEventListener("click", function () {
+          var open = panel.hidden;
+          panel.hidden = !open;
+          btn.setAttribute("aria-expanded", String(open));
+          if (open && !greeted) {
+            greeted = true;
+            addMsg("Hola, soy el asistente de Barbería Norte. Pregúntame por el horario, los precios o cómo reservar.", "bot");
+          }
+          if (open) input.focus();
+        });
+        document.getElementById("chatQuick").addEventListener("click", function (e) {
+          var b = e.target.closest("button[data-q]");
+          if (b) ask(b.textContent);
+        });
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var q = input.value.trim();
+          input.value = "";
+          ask(q);
         });
       })();
     </script>
